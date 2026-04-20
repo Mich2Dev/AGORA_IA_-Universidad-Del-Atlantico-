@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGORA-IA — Asistente Academico</title>
+  <link rel="stylesheet" href="css/chat.css" />
+</head>
+<body>
+<script id="arhia-session-data" type="application/json">__ARHIA_SESSION__</script>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon" id="modal-icon">💬</div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <input class="modal-input" id="modal-input" type="text" style="display:none" />
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container"></div>
+
+<div class="app">
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-icon">G</div>
+        <span class="sidebar-brand-name">AGORA-IA</span>
+      </div>
+      <button class="btn-new-chat" id="btn-new-chat">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo chat
+      </button>
+    </div>
+    <div class="chat-list" id="chat-list"></div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar-initial">U</div>
+        <div class="user-name" id="user-name-display">Cargando...</div>
+      </div>
+      <div class="sidebar-actions">
+        <button class="btn-theme" id="btn-theme" title="Cambiar tema">🌙</button>
+        <button class="btn-logout" id="logout-btn">Cerrar sesion</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="header">
+      <div class="header-info">
+        <div class="header-title" id="chat-title">Selecciona o crea un chat</div>
+        <div class="header-sub" id="header-sub">Universidad del Atlantico · Sede Bellas Artes</div>
+      </div>
+      <div class="header-right">
+        <span class="branch-badge" id="branch-badge"></span>
+        <div class="status-dot" id="status-dot"></div>
+        <button class="btn-logout-mobile" id="logout-btn-mobile">Salir</button>
+        <button class="btn-menu" id="btn-menu" title="Menu">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="messages" id="chat-messages">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">💬</div>
+        <div class="empty-title">Empieza una conversacion</div>
+        <div class="empty-sub">Crea un nuevo chat para hablar con tu asistente academico sobre notas, materiales, tareas y mas.</div>
+      </div>
+    </div>
+
+    <div class="quick-bar" id="quick-bar" style="display:none">
+      <button class="quick-pill" data-prompt="Cuales son mis cursos activos?">Mis cursos</button>
+      <button class="quick-pill" data-prompt="Cuales son mis notas?">Mis notas</button>
+      <button class="quick-pill" data-prompt="Que materiales tiene el curso?">Materiales</button>
+      <button class="quick-pill" data-prompt="Quien soy yo?">Mi perfil</button>
+      <button class="quick-pill" data-prompt="Hay anuncios nuevos?">Anuncios</button>
+      <button class="quick-pill" data-prompt="Proximas entregas?">Entregas</button>
+    </div>
+
+    <div class="input-bar" id="input-bar" style="display:none">
+      <form class="input-form" id="chat-form">
+        <textarea id="user-input" class="input-textarea" rows="1" placeholder="Escribe tu pregunta..."></textarea>
+        <button type="submit" class="btn-send" id="send-btn">Enviar</button>
+      </form>
+      <div class="input-footer">AGORA-IA · datos verificados desde Blackboard Learn · Universidad del Atlantico</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/chat.js"></script>
+</body>
+</html>
