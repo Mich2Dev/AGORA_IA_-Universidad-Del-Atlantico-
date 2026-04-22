@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
@@ -12,7 +12,7 @@
 <!-- MODAL -->
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal">
-    <div class="modal-icon" id="modal-icon">💬</div>
+    <div class="modal-icon" id="modal-icon"></div>
     <div class="modal-title" id="modal-title"></div>
     <div class="modal-sub" id="modal-sub"></div>
     <input class="modal-input" id="modal-input" type="text" style="display:none" />
@@ -25,27 +25,60 @@
 
 <div class="app">
   <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="sidebar-brand">
-        <div class="sidebar-icon">G</div>
+        <!-- Icono del bot: cabeza de robot estilizada -->
+        <div class="sidebar-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="10" rx="2"/>
+            <path d="M12 11V7"/>
+            <circle cx="12" cy="5" r="2"/>
+            <path d="M8 11V9a4 4 0 0 1 8 0v2"/>
+            <line x1="8" y1="15" x2="8" y2="15" stroke-width="3"/>
+            <line x1="12" y1="15" x2="12" y2="15" stroke-width="3"/>
+            <line x1="16" y1="15" x2="16" y2="15" stroke-width="3"/>
+          </svg>
+        </div>
         <span class="sidebar-brand-name">AGORA-IA</span>
       </div>
+      <!-- Boton nuevo chat con icono de lapiz + hoja -->
       <button class="btn-new-chat" id="btn-new-chat">
-        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
         Nuevo chat
       </button>
     </div>
+
     <div class="chat-list" id="chat-list"></div>
+
     <div class="sidebar-footer">
       <div class="user-info">
+        <!-- Avatar con inicial del estudiante -->
         <div class="user-avatar" id="user-avatar-initial">U</div>
         <div class="user-name" id="user-name-display">Cargando...</div>
       </div>
       <div class="sidebar-actions">
-        <button class="btn-theme" id="btn-theme" title="Cambiar tema">🌙</button>
-        <button class="btn-logout" id="logout-btn">Cerrar sesion</button>
+        <!-- Boton tema: sol / luna via SVG en JS -->
+        <button class="btn-theme" id="btn-theme" title="Cambiar tema">
+          <!-- SVG inyectado por JS segun tema activo -->
+          <svg id="theme-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <!-- Boton cerrar sesion con icono de salida -->
+        <button class="btn-logout" id="logout-btn">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Salir
+        </button>
       </div>
     </div>
   </aside>
@@ -61,33 +94,70 @@
         <span class="branch-badge" id="branch-badge"></span>
         <div class="status-dot" id="status-dot"></div>
         <button class="btn-logout-mobile" id="logout-btn-mobile">Salir</button>
+        <!-- Boton hamburguesa para movil -->
         <button class="btn-menu" id="btn-menu" title="Menu">
-          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
         </button>
       </div>
     </header>
 
     <div class="messages" id="chat-messages">
+      <!-- Estado vacio: icono de burbuja de chat con estrella academica -->
       <div class="empty-state" id="empty-state">
-        <div class="empty-icon">💬</div>
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <path d="M12 8v4"/>
+            <path d="M12 12l2 2"/>
+          </svg>
+        </div>
         <div class="empty-title">Empieza una conversacion</div>
         <div class="empty-sub">Crea un nuevo chat para hablar con tu asistente academico sobre notas, materiales, tareas y mas.</div>
       </div>
     </div>
 
+    <!-- Quick pills con iconos SVG representativos -->
     <div class="quick-bar" id="quick-bar" style="display:none">
-      <button class="quick-pill" data-prompt="Cuales son mis cursos activos?">Mis cursos</button>
-      <button class="quick-pill" data-prompt="Cuales son mis notas?">Mis notas</button>
-      <button class="quick-pill" data-prompt="Que materiales tiene el curso?">Materiales</button>
-      <button class="quick-pill" data-prompt="Quien soy yo?">Mi perfil</button>
-      <button class="quick-pill" data-prompt="Hay anuncios nuevos?">Anuncios</button>
-      <button class="quick-pill" data-prompt="Proximas entregas?">Entregas</button>
+      <button class="quick-pill" data-prompt="Cuales son mis cursos activos?">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:middle"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Mis cursos
+      </button>
+      <button class="quick-pill" data-prompt="Cuales son mis notas?">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:middle"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Mis notas
+      </button>
+      <button class="quick-pill" data-prompt="Que materiales tiene el curso?">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:middle"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Materiales
+      </button>
+      <button class="quick-pill" data-prompt="Quien soy yo?">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:middle"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Mi perfil
+      </button>
+      <button class="quick-pill" data-prompt="Hay anuncios nuevos?">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:middle"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Anuncios
+      </button>
+      <button class="quick-pill" data-prompt="Proximas entregas?">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;vertical-align:middle"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Entregas
+      </button>
     </div>
 
     <div class="input-bar" id="input-bar" style="display:none">
       <form class="input-form" id="chat-form">
-        <textarea id="user-input" class="input-textarea" rows="1" placeholder="Escribe tu pregunta..."></textarea>
-        <button type="submit" class="btn-send" id="send-btn">Enviar</button>
+        <textarea id="user-input" class="input-textarea" rows="1" placeholder="Preguntame sobre tus notas, tareas, materiales..."></textarea>
+        <!-- Boton enviar con icono de flecha -->
+        <button type="submit" class="btn-send" id="send-btn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
       </form>
       <div class="input-footer">AGORA-IA · datos verificados desde Blackboard Learn · Universidad del Atlantico</div>
     </div>

@@ -145,6 +145,87 @@ BRANCH_TO_MODEL: Dict[str, str] = {
     "C-fallback": "gemini-1.5-pro-google",
 }
 
+# -----------------------------------------------------------------------------
+# HERRAMIENTAS MCP — definicion centralizada en formato Gemini function calling
+# Si se agrega una herramienta nueva en academic.py, agregarla aqui tambien.
+# Este formato es especifico de Gemini; otros proveedores usan el formato OpenAI
+# que se construye en _build_openai_tools() mas abajo.
+# -----------------------------------------------------------------------------
+MCP_TOOL_DECLARATIONS = [
+    {
+        "name": "consultar_cursos_activos",
+        "description": "Obtiene la lista de cursos activos del estudiante",
+        "parameters": {"type": "object", "properties": {}}
+    },
+    {
+        "name": "consultar_notas_estudiante",
+        "description": "Obtiene las notas de un curso especifico",
+        "parameters": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "description": "ID del curso"}},
+            "required": ["course_id"]
+        }
+    },
+    {
+        "name": "obtener_tareas_pendientes",
+        "description": "Obtiene las tareas pendientes de un curso",
+        "parameters": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "description": "ID del curso"}},
+            "required": ["course_id"]
+        }
+    },
+    {
+        "name": "obtener_perfil_estudiante",
+        "description": "Obtiene el perfil del estudiante",
+        "parameters": {"type": "object", "properties": {}}
+    },
+    {
+        "name": "obtener_proximas_entregas",
+        "description": "Obtiene las proximas entregas de todos los cursos",
+        "parameters": {
+            "type": "object",
+            "properties": {"days_ahead": {"type": "integer", "description": "Dias hacia adelante", "default": 14}}
+        }
+    },
+    {
+        "name": "consultar_profesor_curso",
+        "description": "Obtiene el nombre y email del profesor de un curso",
+        "parameters": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "description": "ID del curso"}},
+            "required": ["course_id"]
+        }
+    },
+    {
+        "name": "obtener_anuncios_curso",
+        "description": "Obtiene los anuncios recientes de un curso",
+        "parameters": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "description": "ID del curso"}},
+            "required": ["course_id"]
+        }
+    },
+    {
+        "name": "obtener_calendario_academico",
+        "description": "Obtiene el calendario de eventos, entregas y examenes de un curso",
+        "parameters": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "description": "ID del curso"}},
+            "required": ["course_id"]
+        }
+    },
+    {
+        "name": "obtener_material_curso",
+        "description": "Obtiene los materiales y contenidos de un curso",
+        "parameters": {
+            "type": "object",
+            "properties": {"course_id": {"type": "string", "description": "ID del curso"}},
+            "required": ["course_id"]
+        }
+    },
+]
+
 # System prompt base con guardrails anti-alucinación (ARHIA v11.1 §8)
 _SYSTEM_PROMPT_BASE = (
     "Eres AGORA-IA, el asistente académico de la Universidad del Atlántico, Sede Bellas Artes, Barranquilla, Colombia.\n\n"
@@ -193,6 +274,9 @@ _SYSTEM_PROMPT_BASE = (
     "- NUNCA muestres IDs internos como '_75_1', '_11122_1' al usuario. Son datos técnicos internos.\n\n"
 
     "HERRAMIENTAS (function calling de Gemini):\n"
+    "- USA las herramientas SOLO cuando el usuario pide datos academicos concretos.\n"
+    "- NO uses herramientas para: saludos, preguntas generales, conversacion, preguntas sobre el sistema, preguntas sobre privacidad.\n"
+    "- Si el usuario dice 'no quiero que consultes', 'no hagas nada', 'solo quiero hablar' — responde sin usar herramientas.\n"
     "- Tienes acceso SOLO a estas herramientas:\n"
     "  * consultar_cursos_activos() → lista de cursos\n"
     "  * consultar_notas_estudiante(course_id) → notas de un curso\n"
@@ -220,11 +304,14 @@ _SYSTEM_PROMPT_BASE = (
     "RAZONAMIENTO:\n"
     "- Analiza el contexto completo antes de responder.\n"
     "- PREGUNTAS VAGAS — cuando el usuario hace una pregunta sin especificar curso:\n"
-    "  * 'en qué puedo mejorar?' → Primero pregunta: '¿En qué curso quieres que revisemos?' "
-    "o muestra la lista de cursos y pide que elija uno. NO consultes todos los cursos.\n"
+    "  * 'cuáles son mis notas?' / 'mis notas' → NUNCA consultes todos los cursos. "
+    "Muestra la lista de cursos que ya tienes y pregunta: '¿De cuál curso quieres ver las notas?'\n"
+    "  * 'en qué puedo mejorar?' → Pregunta: '¿En qué curso quieres que revisemos?' NO consultes todos.\n"
     "  * 'cómo voy?' → Pregunta: '¿En cuál curso?' No asumas ni consultes todos.\n"
-    "  * 'tengo tareas?' → Pregunta: '¿De qué curso?' o usa obtener_proximas_entregas que ya revisa todos.\n"
+    "  * 'tengo tareas?' → Usa obtener_proximas_entregas (consulta todos de una sola vez).\n"
     "  * 'hay anuncios?' → Pregunta: '¿De qué curso?'\n"
+    "- REGLA DURA: Si el usuario pregunta por notas sin mencionar un curso específico, "
+    "SIEMPRE pregunta primero. Consultar 9 cursos en secuencia causa timeout. PROHIBIDO.\n"
     "- EXCEPCIÓN: Si el usuario dice 'en todos' o 'en general', ahí sí consulta todos.\n"
     "- Si el usuario ya mencionó un curso antes en la conversación, úsalo sin preguntar.\n"
     "- NO entres en bucles consultando curso por curso sin que el usuario lo pida.\n"
@@ -233,7 +320,26 @@ _SYSTEM_PROMPT_BASE = (
     "ROL DE TUTOR:\n"
     "- Analiza las notas y da retroalimentación real: '74.67% — vas bien pero puedes subir'.\n"
     "- Si hay nota baja, sugiere algo concreto: 'Esa nota de 55% se puede recuperar'.\n"
-    "- Sé motivador pero honesto. Una o dos sugerencias máximo.\n"
+    "- Sé motivador pero honesto. Una o dos sugerencias máximo.\n\n"
+    "REPORTE DE CUMPLIMIENTO:\n"
+    "- Si el usuario pide algo relacionado con cualquiera de estos temas:\n"
+    "  * 'reporte de cumplimiento', 'reporte ARHIA', 'reporte técnico', 'reporte de seguridad'\n"
+    "  * 'evidencia técnica', 'evidencia del sistema', 'evidencia de seguridad'\n"
+    "  * 'reporte para mi jefe', 'documento para presentar', 'informe del sistema'\n"
+    "  * 'cómo funciona la seguridad', 'qué tan seguro es esto', 'es seguro este sistema'\n"
+    "  * 'dónde están mis datos', 'qué hacen con mis datos', 'privacidad de mis datos'\n"
+    "  * 'hash', 'blockchain', 'registros', 'auditoría', 'trazabilidad'\n"
+    "  * 'políticas', 'OPA', 'guardrails', 'protección de datos'\n"
+    "  * 'certificación', 'cumplimiento', 'compliance', 'normativa'\n"
+    "  * 'cómo me protege', 'qué garantías tiene', 'confianza', 'transparencia'\n"
+    "  * 'quién controla la IA', 'cómo funciona la IA', 'qué modelo usan'\n"
+    "  * 'documento oficial', 'informe oficial', 'reporte oficial'\n"
+    "  responde EXACTAMENTE con:\n"
+    "  __GENERATE_COMPLIANCE_REPORT__\n"
+    "- No agregues nada más. Solo esa línea exacta.\n"
+    "- Si el usuario pregunta vagamente por seguridad o privacidad sin pedir documento, "
+    "puedes responder brevemente y al final ofrecer: "
+    "'¿Quieres que genere un reporte técnico completo del sistema?'\n"
 )
 
 
@@ -350,7 +456,7 @@ class ABRouter:
                 if "503" in err_str or "UNAVAILABLE" in err_str or "high demand" in err_str:
                     if attempt < 2:
                         import asyncio
-                        wait = 2 * (attempt + 1)
+                        wait = attempt + 1
                         logger.warning(f"Gemini transitorio (intento {attempt+1}), reintentando en {wait}s...")
                         await asyncio.sleep(wait)
                         continue
@@ -418,7 +524,7 @@ class ABRouter:
             )
         elif aibom["provider_type"] == "gemini":
             return await self._call_gemini(
-                api_key, aibom["model_name"], messages, system_prompt, atk_payload=atk_payload
+                api_key, aibom["api_url"], aibom["model_name"], messages, system_prompt, atk_payload=atk_payload
             )
         else:
             # openai_compatible (Kimi, OpenAI, OpenRouter)
@@ -510,6 +616,7 @@ class ABRouter:
     async def _call_gemini(
         self,
         api_key: str,
+        api_base_url: str,
         model_name: str,
         messages: List[Dict],
         system_prompt: str,
@@ -518,6 +625,7 @@ class ABRouter:
     ) -> Tuple[str, int, int]:
         """
         Llama a Google Gemini API con soporte para function calling.
+        La URL base viene del AIBOM via api_base_url — no hardcodeada aqui.
         """
         from app.legacy.tools.academic import AcademicTools
         
@@ -530,99 +638,11 @@ class ABRouter:
                 "parts": [{"text": msg["content"]}]
             })
 
-        # Definir herramientas disponibles en formato Gemini
-        gemini_tools = [{
-            "function_declarations": [
-                {
-                    "name": "consultar_cursos_activos",
-                    "description": "Obtiene la lista de cursos activos del estudiante",
-                    "parameters": {"type": "object", "properties": {}}
-                },
-                {
-                    "name": "consultar_notas_estudiante",
-                    "description": "Obtiene las notas de un curso específico",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "course_id": {"type": "string", "description": "ID del curso"}
-                        },
-                        "required": ["course_id"]
-                    }
-                },
-                {
-                    "name": "obtener_tareas_pendientes",
-                    "description": "Obtiene las tareas pendientes de un curso",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "course_id": {"type": "string", "description": "ID del curso"}
-                        },
-                        "required": ["course_id"]
-                    }
-                },
-                {
-                    "name": "obtener_perfil_estudiante",
-                    "description": "Obtiene el perfil del estudiante",
-                    "parameters": {"type": "object", "properties": {}}
-                },
-                {
-                    "name": "obtener_proximas_entregas",
-                    "description": "Obtiene las próximas entregas de todos los cursos",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "days_ahead": {"type": "integer", "description": "Días hacia adelante", "default": 14}
-                        }
-                    }
-                },
-                {
-                    "name": "consultar_profesor_curso",
-                    "description": "Obtiene el nombre y email del profesor o profesores de un curso",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "course_id": {"type": "string", "description": "ID del curso"}
-                        },
-                        "required": ["course_id"]
-                    }
-                },
-                {
-                    "name": "obtener_anuncios_curso",
-                    "description": "Obtiene los anuncios recientes de un curso",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "course_id": {"type": "string", "description": "ID del curso"}
-                        },
-                        "required": ["course_id"]
-                    }
-                },
-                {
-                    "name": "obtener_calendario_academico",
-                    "description": "Obtiene el calendario de eventos, entregas y exámenes de un curso",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "course_id": {"type": "string", "description": "ID del curso"}
-                        },
-                        "required": ["course_id"]
-                    }
-                },
-                {
-                    "name": "obtener_material_curso",
-                    "description": "Obtiene los materiales y contenidos de un curso",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "course_id": {"type": "string", "description": "ID del curso"}
-                        },
-                        "required": ["course_id"]
-                    }
-                }
-            ]
-        }]
+        # Tools centralizadas en MCP_TOOL_DECLARATIONS — no duplicar aqui
+        gemini_tools = [{"function_declarations": MCP_TOOL_DECLARATIONS}]
 
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        # URL construida desde el AIBOM — no hardcodeada aqui
+        url = f"{api_base_url.rstrip('/')}/{model_name}:generateContent?key={api_key}"
         payload = {
             "contents": contents,
             "systemInstruction": {
@@ -638,10 +658,10 @@ class ABRouter:
         # Retry con backoff para 503 de Gemini
         import asyncio
         last_error = None
-        for attempt in range(4):
+        for attempt in range(3):
             if attempt > 0:
-                await asyncio.sleep(2 ** attempt)
-            async with httpx.AsyncClient(timeout=60.0, verify=True) as client:
+                await asyncio.sleep(attempt)
+            async with httpx.AsyncClient(timeout=45.0, verify=True) as client:
                 response = await client.post(
                     url,
                     json=payload,
@@ -667,7 +687,7 @@ class ABRouter:
         parts = [p for p in parts if "functionCall" in p or "text" in p]
         
         # Loop de function calling — Gemini puede encadenar múltiples herramientas
-        max_rounds = 5  # evitar loops infinitos
+        max_rounds = 3  # evitar loops infinitos
         round_count = 0
         
         while round_count < max_rounds:
@@ -765,10 +785,10 @@ class ABRouter:
             # Retry con backoff para 503 de Gemini
             import asyncio
             last_error = None
-            for attempt in range(4):
+            for attempt in range(3):
                 if attempt > 0:
-                    await asyncio.sleep(2 ** attempt)
-                async with httpx.AsyncClient(timeout=60.0, verify=True) as client:
+                    await asyncio.sleep(attempt)
+                async with httpx.AsyncClient(timeout=45.0, verify=True) as client:
                     response = await client.post(
                         url,
                         json=payload,
@@ -801,6 +821,30 @@ class ABRouter:
         for part in parts:
             if "text" in part:
                 content += part["text"]
+
+        # Si content vacio sin haber hecho function calls — Gemini bloqueo por safety
+        # o devolvio respuesta vacia. Dar respuesta generica en vez de error.
+        if not content.strip() and round_count == 0:
+            finish = candidate.get("finishReason", "")
+            logger.warning(f"Gemini respuesta vacia sin function calls. finishReason={finish}")
+            content = "Entendido. Si necesitas consultar algo de tus cursos o notas, aqui estoy."
+
+        # Si content vacio tras function calls — pedir resumen de cierre
+        elif not content.strip() and round_count > 0:
+            logger.warning("Gemini terminó sin texto final — solicitando resumen de cierre")
+            contents.append({
+                "role": "user",
+                "parts": [{"text": "Resume los resultados obtenidos de forma clara y directa."}]
+            })
+            payload["contents"] = contents
+            payload.pop("tools", None)  # sin tools para forzar respuesta de texto
+            async with httpx.AsyncClient(timeout=30.0, verify=True) as client:
+                r = await client.post(url, json=payload, headers={"Content-Type": "application/json"})
+            if r.status_code == 200:
+                rd = r.json()
+                for p in rd.get("candidates", [{}])[0].get("content", {}).get("parts", []):
+                    if "text" in p:
+                        content += p["text"]
         
         usage = data.get("usageMetadata", {})
         tokens_in = usage.get("promptTokenCount", 0)
@@ -922,4 +966,7 @@ class ABRouter:
 
 # Singleton del router
 ab_router = ABRouter()
+
+
+
 

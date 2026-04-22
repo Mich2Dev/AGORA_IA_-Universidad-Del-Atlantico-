@@ -605,7 +605,7 @@ class BlackboardClient:
         return await self._request(
             "GET",
             f"/learn/api/public/v1/users/{user_id}",
-            params={"fields": "id,userName,name,contact,studentId,availability"},
+            params={"fields": "id,userName,name,studentId,availability"},
         )
 
     async def get_grade_statistics(

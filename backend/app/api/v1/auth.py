@@ -1,7 +1,7 @@
 """
 Authentication API endpoints
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer
 
 from app.schemas.auth import LoginRequest, TokenResponse, RefreshTokenRequest
@@ -14,7 +14,7 @@ security = HTTPBearer()
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(request: LoginRequest):
+async def login(request: Request, login_request: LoginRequest):
     """
     Authenticate a student and return access/refresh tokens
     
@@ -22,11 +22,11 @@ async def login(request: LoginRequest):
     
     Returns JWT tokens for API access
     """
-    return await auth_service.authenticate_student(request.student_id)
+    return await auth_service.authenticate_student(login_request.student_id)
 
 
 @router.post("/refresh", response_model=TokenResponse)
-async def refresh_token(request: RefreshTokenRequest):
+async def refresh_token(request: Request, refresh_request: RefreshTokenRequest):
     """
     Refresh an access token using a refresh token
     
@@ -34,7 +34,7 @@ async def refresh_token(request: RefreshTokenRequest):
     
     Returns new access and refresh tokens
     """
-    return await auth_service.refresh_access_token(request.refresh_token)
+    return await auth_service.refresh_access_token(refresh_request.refresh_token)
 
 
 @router.get("/me")
@@ -54,7 +54,7 @@ async def get_me(current_user: dict = Depends(get_current_user)):
 
 
 @router.post("/logout")
-async def logout(current_user: dict = Depends(get_current_user)):
+async def logout(request: Request, current_user: dict = Depends(get_current_user)):
     """
     Logout current user (invalidate token)
     

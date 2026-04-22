@@ -17,6 +17,14 @@ from app.api.v1.profiles import router as profiles_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Initialize and cleanup services"""
+
+    # Correr migraciones de DB antes de cualquier otra cosa
+    try:
+        from app.utils.migrations import run_migrations
+        run_migrations(settings.DATABASE_URL)
+    except Exception as e:
+        print(f"[LIFESPAN] Warning: migraciones fallaron: {e}")
+
     # Initialize legacy services
     try:
         from app.legacy.services.ledger import audit_ledger

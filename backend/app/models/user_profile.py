@@ -39,6 +39,12 @@ class UserProfile(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     last_active = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    # Consentimiento de tratamiento de datos (Ley 1581/2012)
+    # Fecha en que el estudiante acepto la politica de privacidad
+    # NULL = no ha aceptado aun
+    data_consent_at = Column(DateTime, nullable=True, default=None)
+    data_consent_version = Column(String(16), nullable=True, default=None)  # version del doc aceptado
     
     # Relationships
     interactions = relationship("UserInteraction", back_populates="user", cascade="all, delete-orphan")

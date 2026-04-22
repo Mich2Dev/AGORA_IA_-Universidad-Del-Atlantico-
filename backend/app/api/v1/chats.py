@@ -2,7 +2,7 @@
 Chat endpoints for managing chat sessions and messages
 """
 from typing import List, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user
@@ -25,7 +25,8 @@ async def list_chats(
 
 @router.post("", response_model=ChatSessionSchema)
 async def create_chat(
-    request: CreateChatRequest,
+    request: Request,
+    request_data: CreateChatRequest,
     current_user: Dict[str, Any] = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -34,7 +35,7 @@ async def create_chat(
     student_id = current_user.get("student_id")
     chat_id = f"chat_{int(__import__('time').time() * 1000)}_{uuid.uuid4().hex[:8]}"
     
-    chat = await chat_service.create_chat(db, student_id, chat_id, request.title)
+    chat = await chat_service.create_chat(db, student_id, chat_id, request_data.title)
     return chat
 
 
@@ -78,6 +79,7 @@ async def delete_chat(
 
 @router.post("/{chat_id}/messages")
 async def add_message(
+    http_request: Request,
     chat_id: str,
     request: SaveMessageRequest,
     current_user: Dict[str, Any] = Depends(get_current_user),
