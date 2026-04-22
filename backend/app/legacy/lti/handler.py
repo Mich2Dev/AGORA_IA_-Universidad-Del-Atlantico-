@@ -52,8 +52,8 @@ _CLAIM_DEPLOY_ID = "https://purl.imsglobal.org/spec/lti/claim/deployment_id"
 _ROLE_STUDENT    = "http://purl.imsglobal.org/vocab/lis/v2/membership#Learner"
 _ROLE_INSTRUCTOR = "http://purl.imsglobal.org/vocab/lis/v2/membership#Instructor"
 
-# Capabilities que se conceden a cualquier estudiante que lance vía LTI
-from app.legacy.main import ALL_CAPABILITIES
+# Capabilities que se conceden a cualquier estudiante que lance via LTI
+from app.legacy.routers._models import ALL_CAPABILITIES
 
 
 # =============================================================================

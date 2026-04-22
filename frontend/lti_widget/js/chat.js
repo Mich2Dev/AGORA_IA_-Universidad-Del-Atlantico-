@@ -685,7 +685,7 @@ function addThinkingBubble(text) {
   row.className = 'msg-row';
   const av = document.createElement('div');
   av.className = 'msg-avatar';
-  av.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M12 11V7"/><circle cx="12" cy="5" r="2"/><path d="M8 11V9a4 4 0 0 1 8 0v2"/></svg>';
+  av.innerHTML = BOT_AVATAR_SVG;
   const bub = document.createElement('div');
   bub.className = 'thinking-bubble';
 

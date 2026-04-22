@@ -222,42 +222,42 @@ function downloadPrivacyPolicy() {
 <div class="card">
   <h2><span class="ico" style="background:#ede9fe">📋</span>¿Qué es AGORA-IA?</h2>
   <p>AGORA-IA es un asistente académico inteligente desarrollado para la Universidad del Atlántico, Sede Bellas Artes. Permite a los estudiantes consultar su información académica en lenguaje natural, conectándose de forma segura con la plataforma Blackboard Learn.</p>
-  <div class="highlight">Al ingresar con tu ID de estudiante, aceptas que AGORA-IA acceda a tu información académica en Blackboard exclusivamente para responder tus consultas dentro de la plataforma.</div>
+  <div class="highlight">Al ingresar con tu ID de estudiante, aceptas que AGORA-IA acceda a tu informacion academica en Blackboard exclusivamente para responder tus consultas dentro de la plataforma.</div>
 </div>
 
 <div class="card">
-  <h2><span class="ico" style="background:#dbeafe">🗂️</span>¿Qué datos se acceden?</h2>
+  <h2>Datos que se consultan</h2>
   <table class="data-table">
-    <thead><tr><th>Dato</th><th>Fuente</th><th>Clasificación</th><th>Se almacena</th></tr></thead>
+    <thead><tr><th>Dato</th><th>Fuente</th><th>Acceso</th></tr></thead>
     <tbody>
-      <tr><td>Nombre del estudiante</td><td>Blackboard</td><td>PII Clase 3</td><td><span class="pill pill-no">No</span></td></tr>
-      <tr><td>Cursos activos</td><td>Blackboard</td><td>Institucional Clase 2</td><td><span class="pill pill-ok">Cache 5 min</span></td></tr>
-      <tr><td>Calificaciones</td><td>Blackboard</td><td>PII Clase 3</td><td><span class="pill pill-ok">Cache 1 min</span></td></tr>
-      <tr><td>Tareas y entregas</td><td>Blackboard</td><td>PII Clase 3</td><td><span class="pill pill-ok">Cache 1 min</span></td></tr>
-      <tr><td>Materiales del curso</td><td>Blackboard</td><td>Público Clase 1</td><td><span class="pill pill-ok">Cache 1 hora</span></td></tr>
-      <tr><td>Historial de chat</td><td>AGORA-IA</td><td>Sesion</td><td><span class="pill pill-ok">Almacenado en servidor</span></td></tr>
-      <tr><td>Correo / teléfono</td><td>—</td><td>—</td><td><span class="pill pill-no">No se accede</span></td></tr>
+      <tr><td>Nombre del estudiante</td><td>Blackboard</td><td><span class="pill pill-ok">Solo para mostrarte en pantalla</span></td></tr>
+      <tr><td>Cursos activos</td><td>Blackboard</td><td><span class="pill pill-ok">Acceso temporal en sesion</span></td></tr>
+      <tr><td>Calificaciones</td><td>Blackboard</td><td><span class="pill pill-ok">Acceso temporal en sesion</span></td></tr>
+      <tr><td>Tareas y entregas</td><td>Blackboard</td><td><span class="pill pill-ok">Acceso temporal en sesion</span></td></tr>
+      <tr><td>Materiales del curso</td><td>Blackboard</td><td><span class="pill pill-ok">Acceso temporal en sesion</span></td></tr>
+      <tr><td>Historial de conversaciones</td><td>AGORA-IA</td><td><span class="pill pill-ok">Guardado en tu cuenta</span></td></tr>
+      <tr><td>Correo / telefono</td><td>—</td><td><span class="pill pill-no">No se accede</span></td></tr>
     </tbody>
   </table>
 </div>
 
 <div class="card">
-  <h2><span class="ico" style="background:#d1fae5">🔐</span>¿Cómo se protegen tus datos?</h2>
+  <h2>Como se protege tu informacion</h2>
   <ul>
-    <li><strong>Zero Trust:</strong> cada consulta pasa por JWT → OPA Policy → Autonomy Scale → Ledger HMAC antes de ejecutarse.</li>
-    <li><strong>Anti cross-student:</strong> es técnicamente imposible que el asistente acceda a datos de otro estudiante.</li>
-    <li><strong>Tokens efímeros:</strong> tu sesión dura 30 minutos y se invalida automáticamente al cerrar sesión.</li>
-    <li><strong>Sesión única:</strong> si inicias sesión en otro dispositivo, la sesión anterior se revoca inmediatamente.</li>
-    <li><strong>Auditoria inmutable:</strong> cada interaccion queda registrada en un sistema de auditoria con cadena de verificacion criptografica que no puede ser modificado.</li>
-    <li><strong>Sin datos de contacto:</strong> AGORA-IA no accede ni almacena tu correo electrónico ni número de teléfono.</li>
+    <li><strong>Validacion en cadena:</strong> cada consulta pasa por verificacion de identidad, politicas de acceso y auditoria criptografica antes de ejecutarse.</li>
+    <li><strong>Aislamiento total:</strong> es tecnicamente imposible que el asistente acceda a datos de otro estudiante.</li>
+    <li><strong>Sesion temporal:</strong> tu sesion dura 30 minutos y se invalida automaticamente al cerrar sesion.</li>
+    <li><strong>Sesion unica:</strong> si inicias sesion en otro dispositivo, la sesion anterior se revoca inmediatamente.</li>
+    <li><strong>Auditoria inmutable:</strong> cada interaccion queda registrada en un sistema de auditoria con verificacion criptografica que no puede ser modificado.</li>
+    <li><strong>Sin datos de contacto:</strong> AGORA-IA no accede ni almacena tu correo electronico ni numero de telefono.</li>
   </ul>
 </div>
 
 <div class="card">
-  <h2><span class="ico" style="background:#fef3c7">🤖</span>¿Cómo funciona la IA?</h2>
-  <p>AGORA-IA utiliza <strong>Google Gemini 2.5 Flash</strong> como modelo de lenguaje. Las consultas se procesan bajo guardrails activos que previenen:</p>
+  <h2>Como funciona la IA</h2>
+  <p>AGORA-IA utiliza un modelo de lenguaje con verificacion de datos en tiempo real. Las consultas se procesan bajo controles activos que previenen:</p>
   <ul>
-    <li><strong>G01</strong> — Alucinación de calificaciones: el asistente solo informa notas verificadas desde Blackboard.</li>
+    <li>Respuestas inventadas sobre calificaciones — solo se informa lo verificado desde Blackboard.</li>
     <li><strong>G03</strong> — Inyección de prompts maliciosos.</li>
     <li><strong>G04</strong> — Abuso de tasa: máximo 50 mensajes cada 10 minutos.</li>
     <li><strong>G05</strong> — Scope académico: el asistente no responde preguntas fuera del ámbito académico.</li>

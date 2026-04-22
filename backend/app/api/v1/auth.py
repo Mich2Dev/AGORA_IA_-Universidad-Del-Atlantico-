@@ -1,5 +1,8 @@
 """
-Authentication API endpoints
+Authentication API endpoints — Sistema nuevo (chats/perfiles)
+NOTA: Este router sirve a /api/v1/chats/ y /api/v1/profiles/.
+      El frontend usa /mcp/auth/login — NO este endpoint.
+      Ambos coexisten intencionalmente con tokens distintos.
 """
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from fastapi.security import HTTPBearer
