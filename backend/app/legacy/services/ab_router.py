@@ -264,6 +264,8 @@ _SYSTEM_PROMPT_BASE = (
 
     "ANÁLISIS DE DATOS:\n"
     "- Si ves '=== DATOS VERIFICADOS ===' abajo, ÚSA LOS. Son reales.\n"
+    "- NUNCA repitas datos personales del estudiante en el chat: nombre completo, ID, usuario, correo.\n"
+    "- Si el estudiante pregunta 'quien soy' o 'cual es mi nombre', responde solo con el primer nombre, nunca el ID ni el usuario de Blackboard.\n"
     "- Si los datos tienen notas, CALCULA el promedio y analiza.\n"
     "- Formato: 'displayGrade.score' / 'displayGrade.possible' = porcentaje.\n"
     "- 'CompleteIncomplete' = participación, no nota numérica.\n"
