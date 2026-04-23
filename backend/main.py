@@ -20,8 +20,23 @@ async def lifespan(app: FastAPI):
 
     # Correr migraciones de DB antes de cualquier otra cosa
     try:
-        from app.utils.migrations import run_migrations
-        run_migrations(settings.DATABASE_URL)
+        database_url = settings.DATABASE_URL
+        if "postgresql" in database_url:
+            # PostgreSQL — usar Alembic
+            import subprocess
+            import sys
+            result = subprocess.run(
+                [sys.executable, "-m", "alembic", "upgrade", "head"],
+                capture_output=True, text=True, cwd=os.path.dirname(__file__)
+            )
+            if result.returncode == 0:
+                print("[LIFESPAN] Alembic migrations OK")
+            else:
+                print(f"[LIFESPAN] Warning: Alembic: {result.stderr[:200]}")
+        else:
+            # SQLite — usar el sistema custom (desarrollo local)
+            from app.utils.migrations import run_migrations
+            run_migrations(database_url)
     except Exception as e:
         print(f"[LIFESPAN] Warning: migraciones fallaron: {e}")
 

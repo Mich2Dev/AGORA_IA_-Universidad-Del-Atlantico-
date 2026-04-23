@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  # ── PostgreSQL — Ledger de auditoria inmutable ─────────────────────────────
   postgres:
     image: postgres:15-alpine
     container_name: arhia_postgres
@@ -17,6 +17,27 @@ services:
       - arhia_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U arhia_user -d arhia_ledger"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── PostgreSQL — Chats, perfiles y consentimientos ─────────────────────────
+  postgres_app:
+    image: postgres:15-alpine
+    container_name: arhia_postgres_app
+    environment:
+      POSTGRES_DB: arhia_app
+      POSTGRES_USER: arhia_app_user
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:-arhia_app_password_2026}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_app_data:/var/lib/postgresql/data
+    networks:
+      - arhia_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arhia_app_user -d arhia_app"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -50,6 +71,7 @@ services:
 
 volumes:
   postgres_data:
+  postgres_app_data:
   redis_data:
 
 networks:

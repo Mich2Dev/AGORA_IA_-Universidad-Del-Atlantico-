@@ -10,11 +10,15 @@ from sqlalchemy.orm import sessionmaker, Session
 from app.core.config import settings
 from app.services.auth_service import auth_service
 
-# Database setup
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args={"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
-)
+# Database setup — compatible con SQLite (dev) y PostgreSQL (produccion)
+_connect_args = {"check_same_thread": False} if "sqlite" in settings.DATABASE_URL else {}
+_pool_kwargs = {} if "sqlite" in settings.DATABASE_URL else {
+    "pool_size": settings.DB_POOL_SIZE,
+    "max_overflow": settings.DB_MAX_OVERFLOW,
+    "pool_pre_ping": True,  # reconecta automaticamente si la conexion cae
+}
+
+engine = create_engine(settings.DATABASE_URL, connect_args=_connect_args, **_pool_kwargs)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
